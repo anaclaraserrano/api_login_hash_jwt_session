@@ -18,7 +18,7 @@ Dentro do bootstrap(), antes do await app.listen(...), adicionar:
 
 app.use(
   session({
-    secret: process.env.SESSION_SECRET,
+    secret: process.env.SESSION_SECRET!,
     resave: false,
     saveUninitialized: false,
     cookie: {
@@ -27,11 +27,34 @@ app.use(
   }),
 );
 
-Atualizar o enableCors:
-app.enableCors({credentials: true});
-
 no arquivo .env incluir:
 SESSION_SECRET=segredo-da-session
+
+======================================================
+
+AJUSTAR CORS no back-end
+
+Se o front estiver rodando no Live Server, geralmente fica assim:
+
+http://127.0.0.1:5500
+
+Então no main.ts, deixar:
+
+app.enableCors({
+  origin: 'http://127.0.0.1:5500',
+  credentials: true,
+});
+
+Se estiver usando:
+
+http://localhost:5500
+
+usar:
+
+app.enableCors({
+  origin: 'http://localhost:5500',
+  credentials: true,
+});
 
 ========================================
 
@@ -76,7 +99,7 @@ async loginComSession(loginDto: LoginDto) {
 
 ==================================================
 
-CRIAR AS TORAS DE SESSION NO auth.controller.ts
+CRIAR AS ROTAS DE SESSION NO auth.controller.ts
 
 Abrir:
 src/auth/auth.controller.ts
@@ -353,3 +376,16 @@ TESTAR NO NAVEGADOR
 
 Abrir:
 frontend/session.html
+
+==========================================
+IMPORTANTE:
+Para Cookies e Sessions funcionarem corretamente, padronizar os endereços.
+
+Front-end:
+http://127.0.0.1:5500
+
+Back-end:
+http://127.0.0.1:3000
+
+No app.js:
+const API_URL = 'http://127.0.0.1:3000';
