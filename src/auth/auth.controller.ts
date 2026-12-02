@@ -23,7 +23,9 @@ import { LoginDto } from './dto/login.dto';
 
 // Guard responsável por validar o token JWT.
 import { AuthGuard } from './auth.guard';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Autenticação')
 @Controller('auth')
 export class AuthController {
 
@@ -37,6 +39,9 @@ export class AuthController {
   // Recebe o e-mail e a senha do usuário.
   // Caso as credenciais estejam corretas, retorna um JWT.
   @Post('login')
+  @ApiOperation({summary: 'Realizar login do usuario'})
+  @ApiResponse({ status: 200, description:'Login realizado com sucesso'})
+  @ApiResponse({ status: 2401, description:'Email ou senha inválidos'})
   login(@Body() loginDto: LoginDto) {
     return this.authService.login(loginDto);
   }
@@ -48,6 +53,8 @@ export class AuthController {
   // Exemplo de rota pública.
   // Pode ser acessada por qualquer pessoa, mesmo sem autenticação.
   @Get('publica')
+  @ApiOperation({summary: 'Acessar a rota pública'})
+  @ApiResponse({ status: 200, description:'Rota acessada com sucesso'})
   rotaPublica() {
     return {
       mensagem: 'Esta é uma rota pública. Qualquer pessoa pode acessar.',
@@ -64,6 +71,10 @@ export class AuthController {
   @UseGuards(AuthGuard)
 
   @Get('privada')
+  @ApiBearerAuth('Acess-token')
+  @ApiOperation({summary: 'Acessar rota privada'})
+  @ApiResponse({ status: 200, description:'Acesso autorizado'})
+  @ApiResponse({ status: 2401, description:'Token inválido ou ausente'})
   rotaPrivada(@Req() req) {
 
     // Se o Guard validou o token,
